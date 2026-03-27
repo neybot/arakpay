@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>ARAK PAYMENTS LTDA • sistema de pagamentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #050816;
+            --bg-secondary: #0b1020;
+            --card-bg: rgba(13, 18, 35, 0.82);
+            --card-border: rgba(53, 231, 255, 0.12);
+            --text-main: #f0f4ff;
+            --text-soft: #a0adcc;
+            
+            --cyan: #35e7ff;
+            --cyan-strong: #00d9ff;
+            --blue: #4da3ff;
+            --purple: #8b5cf6;
+            --magenta: #d946ef;
+            --neon-blue: #3b82f6;
+            
+            --glow-cyan: 0 0 18px rgba(53, 231, 255, 0.35);
+            --glow-purple: 0 0 18px rgba(139, 92, 246, 0.3);
+            --glow-magenta: 0 0 15px rgba(217, 70, 239, 0.25);
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, rgba(53, 231, 255, 0.08), transparent 45%),
+                        radial-gradient(circle at 90% 80%, rgba(217, 70, 239, 0.08), transparent 45%),
+                        linear-gradient(135deg, #020617 0%, #0a0f1f 50%, #050816 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+        }
+
+        .phone-frame {
+            max-width: 420px;
+            width: 100%;
+            background: rgba(7, 12, 28, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 48px;
+            overflow: hidden;
+            border: 1px solid rgba(53, 231, 255, 0.2);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 
+                        0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+                        0 0 35px rgba(53, 231, 255, 0.12);
+            transition: all 0.2s;
+        }
+
+        .app-screen {
+            height: 700px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 20px 90px;
+            scroll-behavior: smooth;
+            background: rgba(5, 8, 22, 0.3);
+        }
+
+        .app-screen::-webkit-scrollbar {
+            width: 4px;
+        }
+        .app-screen::-webkit-scrollbar-track { 
+            background: rgba(53, 231, 255, 0.08); 
+            border-radius: 10px; 
+        }
+        .app-screen::-webkit-scrollbar-thumb { 
+            background: var(--cyan); 
+            border-radius: 10px;
+            box-shadow: var(--glow-cyan);
+        }
+
+        .bottom-nav {
+            background: rgba(8, 12, 26, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(53, 231, 255, 0.2);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 8px 18px;
+            border-radius: 40px 40px 0 0;
+            margin-top: -10px;
+            box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #6c7a9e;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border-radius: 30px;
+            padding: 6px 12px;
+            background: transparent;
+            border: none;
+            width: auto;
+        }
+
+        .nav-item i {
+            font-size: 1.45rem;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--cyan);
+            background: linear-gradient(135deg, rgba(53, 231, 255, 0.12), rgba(139, 92, 246, 0.12));
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 12px rgba(53, 231, 255, 0.25), 0 0 8px rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(53, 231, 255, 0.25);
+        }
+
+        .nav-item.active i {
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 20px 18px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(53, 231, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(53, 231, 255, 0.03) inset;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(53, 231, 255, 0.25);
+            box-shadow: 0 0 20px rgba(53, 231, 255, 0.08);
+        }
+
+        .glass-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .glass-header i {
+            font-size: 1.8rem;
+            color: var(--cyan);
+            background: rgba(53, 231, 255, 0.08);
+            padding: 10px;
+            border-radius: 20px;
+            box-shadow: 0 0 12px rgba(53, 231, 255, 0.2);
+        }
+
+        .glass-header h2, .glass-header h3 {
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+
+        .badge-saldo {
+            background: linear-gradient(135deg, #0a1028 0%, #121c3a 45%, #1a0f30 100%);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            border: 1px solid rgba(53, 231, 255, 0.4);
+            box-shadow: 0 0 25px rgba(53, 231, 255, 0.2), 0 0 20px rgba(139, 92, 246, 0.1);
+        }
+
+        .badge-saldo span {
+            font-size: 1rem;
+            font-weight: 500;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        .valor-futuro {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(53, 231, 255, 0.3);
+        }
+
+        .btn-regras {
+            background: rgba(53, 231, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(53, 231, 255, 0.3);
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: var(--cyan);
+            width: 100%;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            margin-top: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-regras:hover {
+            background: rgba(53, 231, 255, 0.15);
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(53, 231, 255, 0.2);
+        }
+
+        .regra-item {
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(53, 231, 255, 0.15);
+            color: var(--text-soft);
+        }
+
+        .regra-item i {
+            width: 28px;
+            color: var(--cyan);
+        }
+
+        .destaque-amarelo {
+            background: linear-gradient(135deg, rgba(255, 180, 70, 0.12), rgba(255, 100, 150, 0.08));
+            padding: 12px 16px;
+            border-radius: 24px;
+            border-left: 5px solid #f4b836;
+            margin-bottom: 20px;
+            color: #ffd966;
+        }
+
+        .botao-concordo {
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            color: #050816;
+            border: none;
+            border-radius: 50px;
+            padding: 16px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            width: 100%;
+            margin: 24px 0 10px;
+            box-shadow: 0 0 25px rgba(53, 231, 255, 0.4);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .botao-concordo:hover {
+            transform: scale(1.01);
+            box-shadow: 0 0 35px rgba(53, 231, 255, 0.6);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: 0.2s;
+        }
+
+        .modal-card {
+            max-width: 360px;
+            background: rgba(10, 15, 32, 0.96);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 28px 24px;
+            box-shadow: 0 0 50px rgba(53, 231, 255, 0.2);
+            border: 1px solid rgba(53, 231, 255, 0.3);
+        }
+
+        .inline-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .inline-buttons button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(53, 231, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .inline-buttons .primario {
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            color: #050816;
+            font-weight: 800;
+            box-shadow: 0 0 20px rgba(53, 231, 255, 0.3);
+            border: none;
+        }
+
+        .icone-logo {
+            font-size: 3.2rem;
+            color: var(--cyan);
+            filter: drop-shadow(0 0 15px var(--cyan));
+        }
+
+        .text-pequeno { 
+            font-size: 0.8rem; 
+            opacity: 0.7; 
+            color: var(--text-soft);
+        }
+
+        .row-icons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .chip {
+            background: rgba(53, 231, 255, 0.08);
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(53, 231, 255, 0.2);
+            color: var(--cyan);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .page { display: none; }
+        .page.active-page { display: block; }
+
+        footer { 
+            text-align: center; 
+            font-size: 0.7rem; 
+            color: #6a7aa3; 
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(53, 231, 255, 0.1);
+        }
+
+        .telegram-contato {
+            background: linear-gradient(135deg, rgba(53, 231, 255, 0.08), rgba(139, 92, 246, 0.08));
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(53, 231, 255, 0.35);
+            margin-top: 15px;
+            font-weight: 600;
+            color: var(--cyan);
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .telegram-contato:hover {
+            background: rgba(53, 231, 255, 0.15);
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(53, 231, 255, 0.2);
+        }
+        
+        .telegram-contato i {
+            color: var(--cyan);
+            font-size: 1.5rem;
+        }
+        
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff, var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .bot-link {
+            background: rgba(53, 231, 255, 0.05);
+            border-radius: 40px;
+            padding: 8px 16px;
+            display: inline-block;
+            margin-top: 12px;
+            border: 1px solid rgba(53, 231, 255, 0.2);
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        i, .fas, .fab {
+            transition: all 0.2s;
+        }
+        
+        .card i {
+            color: var(--cyan);
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+    <!-- modal inicial -->
+    <div class="modal-overlay" id="welcomeModal">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: center; margin-bottom: 15px;">
+                <i class="fas fa-bolt icone-logo"></i>
+            </div>
+            <h2 style="color: var(--cyan); font-family: 'Orbitron'; text-align: center; font-size: 1.4rem;">ARAK PAYMENTS</h2>
+            <p style="margin: 15px 0 5px; font-weight: 500; text-align: center;">sistema de pagamentos • PIX & cripto</p>
+            <p class="text-pequeno" style="text-align: center;">Antes de acessar, confirme que leu as regras e concorda com os termos.</p>
+            <div class="inline-buttons">
+                <button id="lerRegrasBtn" class="primario"><i class="fas fa-book-open"></i> Ler regras</button>
+                <button id="concordoResumoBtn"><i class="fas fa-check-circle"></i> Concordo</button>
+            </div>
+            <p class="text-pequeno" style="margin-top: 16px; text-align: center;">⚠️ Informações incorretas em saques são irreversíveis.</p>
+        </div>
+    </div>
+
+    <!-- conteúdo principal -->
+    <div class="app-screen" id="appScreen">
+        <!-- Página CARTEIRA -->
+        <div class="page active-page" id="pageCarteira">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+                <i class="fas fa-bolt" style="font-size: 2rem; color: var(--cyan); filter: drop-shadow(0 0 8px var(--cyan));"></i>
+                <span class="brand-title" style="font-weight: 800; font-size: 1.3rem; letter-spacing: 1px;">
+                    ARAK <span style="color: var(--cyan);">PAYMENTS</span>
+                </span>
+            </div>
+            <!-- saldo ilustrativo com xxxx (oculto) -->
+            <div class="badge-saldo">
+                <span><i class="fas fa-bolt"></i> saldo disponível</span>
+                <span class="valor-futuro">xxxx</span>
+            </div>
+            <!-- cards informativos -->
+            <div class="card">
+                <div class="glass-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Visão geral</h3>
+                </div>
+                <p><i class="fas fa-circle-check" style="color: var(--cyan);"></i> Última movimentação: PIX recebido</p>
+                <p><i class="fas fa-clock"></i> Limite saque diário: xxxx</p>
+                <div class="row-icons">
+                    <span class="chip"><i class="fas fa-qrcode"></i> PIX</span>
+                    <span class="chip"><i class="fab fa-bitcoin"></i> BTC</span>
+                    <span class="chip"><i class="fas fa-coins"></i> USDT</span>
+                </div>
+            </div>
+
+            <button class="btn-regras" id="goToRegrasFromCarteira"><i class="fas fa-shield"></i> Ver regras de uso</button>
+
+            <div class="card" style="background: rgba(53, 231, 255, 0.03);">
+                <i class="fas fa-pix" style="font-size: 1.8rem;"></i>
+                <p style="margin-top: 8px;">💰 <strong>Depósito via PIX</strong> — taxa sempre visível antes da confirmação.</p>
+            </div>
+        </div>
+
+        <!-- Página SERVIÇOS -->
+        <div class="page" id="pageServicos">
+            <h2><i class="fas fa-grid-2"></i> Serviços</h2>
+            <div class="card"><i class="fas fa-arrow-down"></i> <strong>Recebe em PIX</strong> — adicione saldo e receba pagamentos rapidamente.</div>
+            <div class="card"><i class="fas fa-file-invoice-dollar"></i> <strong>Faz cobranças</strong> — gere cobranças pelo sistema.</div>
+            <div class="card"><i class="fas fa-arrow-up"></i> <strong>Saca em PIX</strong> — revise cuidadosamente a chave PIX.</div>
+            <div class="card"><i class="fab fa-bitcoin"></i> <strong>Saca em Cripto</strong> — confira rede e endereço antes de confirmar.</div>
+            <div class="card"><i class="fas fa-clock-rotate-left"></i> <strong>Histórico</strong> — acompanhe movimentações e operações.</div>
+        </div>
+
+        <!-- Página QUEM SOMOS -->
+        <div class="page" id="pageQuemSomos">
+            <div class="card" style="margin-top: 10px;">
+                <div class="glass-header"><i class="fas fa-building"></i> <h2>Quem Somos</h2></div>
+                <p style="line-height: 1.6;">Somos a <strong>ARAK PAYMENTS LTDA</strong>, uma plataforma digital voltada para recebimentos e movimentações financeiras via PIX, com opções de saque via PIX e criptomoedas. Nosso sistema foi desenvolvido para oferecer praticidade, agilidade e uma operação privada, com interface simples e acessível tanto no celular quanto no computador.</p>
+                <p style="margin-top: 20px;">⚡ <em>ARAK PAYMENTS LTDA — sistema moderno para pagamentos, cobranças e saques</em></p>
+            </div>
+        </div>
+
+        <!-- Página REGRAS (completa) -->
+        <div class="page" id="pageRegras">
+            <h2><i class="fas fa-shield-halos"></i> Regras de Uso</h2>
+            <div class="card">
+                <p><i class="fas fa-robot"></i> O sistema de pagamentos ARAK recebe pagamentos via PIX e realiza saques via PIX e criptomoedas. Operação privada.</p>
+            </div>
+            <div class="destaque-amarelo">
+                <i class="fas fa-exclamation-triangle"></i> <strong>Importante:</strong> Ao utilizar nossos serviços, você declara estar de acordo com todas as normas e regras do sistema. O aceite ocorre ao clicar no botão abaixo.
+            </div>
+            <div class="card">
+                <div class="regra-item"><i class="fas fa-percent"></i> <strong>Taxas</strong> — Verifique sempre a taxa de serviço antes de realizar depósitos.</div>
+                <div class="regra-item"><i class="fas fa-key"></i> <strong>Saque via PIX</strong> — Tenha certeza de que a chave PIX informada está correta.</div>
+                <div class="regra-item"><i class="fas fa-network-wired"></i> <strong>Saque via Cripto</strong> — Verifique se: a rede está correta e o endereço está correto.</div>
+                <div class="regra-item" style="border: none;"><i class="fas fa-skull-crosswalk"></i> <strong>Atenção:</strong> Informações incorretas de saque são irreversíveis. Não nos responsabilizamos por dados informados incorretamente.</div>
+            </div>
+            <button class="botao-concordo" id="concordoButtonRegras"><i class="fas fa-check-circle"></i> Concordo</button>
+        </div>
+
+        <!-- Página SUPORTE com Telegram -->
+        <div class="page" id="pageSuporte">
+            <h2><i class="fas fa-headset"></i> Suporte</h2>
+            <div class="card">
+                <p><i class="fas fa-circle-info"></i> Em caso de dúvidas, revise sempre os dados antes de confirmar qualquer operação.</p>
+                <p>🔹 Para depósitos, confira taxa e valor final.</p>
+                <p>🔹 Para saques via PIX, confira a chave.</p>
+                <p>🔹 Para saques via cripto, confira rede e endereço.</p>
+                <p>⚠️ Operações com dados incorretos não têm reversão.</p>
+                
+                <!-- contato telegram atualizado -->
+                <div class="telegram-contato" id="telegramContato">
+                    <i class="fab fa-telegram"></i>
+                    <span style="font-size: 1.1rem; font-weight: 600;">@arakggs</span>
+                </div>
+                
+                <div class="bot-link">
+                    <i class="fab fa-telegram"></i> Bot oficial: <strong>@Arakpaybot</strong>
+                </div>
+                <p style="margin-top: 12px; font-size: 0.85rem;">👉 Clique no contato para copiar @arakggs</p>
+            </div>
+        </div>
+
+        <footer>⚡ ARAK PAYMENTS LTDA — pagamentos via PIX, cobranças e saques em cripto</footer>
+    </div>
+
+    <!-- menu inferior fixo -->
+    <div class="bottom-nav">
+        <button class="nav-item active" data-page="pageCarteira"><i class="fas fa-wallet"></i><span>Carteira</span></button>
+        <button class="nav-item" data-page="pageServicos"><i class="fas fa-qrcode"></i><span>Serviços</span></button>
+        <button class="nav-item" data-page="pageQuemSomos"><i class="fas fa-user-astronaut"></i><span>Quem Somos</span></button>
+        <button class="nav-item" data-page="pageRegras"><i class="fas fa-shield"></i><span>Regras</span></button>
+        <button class="nav-item" data-page="pageSuporte"><i class="fas fa-message"></i><span>Suporte</span></button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const modal = document.getElementById('welcomeModal');
+        const btnLerRegras = document.getElementById('lerRegrasBtn');
+        const btnConcordoResumo = document.getElementById('concordoResumoBtn');
+        const btnConcordoRegras = document.getElementById('concordoButtonRegras');
+        const btnGoRegrasCarteira = document.getElementById('goToRegrasFromCarteira');
+        
+        const pages = document.querySelectorAll('.page');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        function switchPage(pageId) {
+            pages.forEach(p => p.classList.remove('active-page'));
+            const activePage = document.getElementById(pageId);
+            if (activePage) activePage.classList.add('active-page');
+            
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            document.querySelector('.app-screen').scrollTop = 0;
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = item.dataset.page;
+                if (pageId) switchPage(pageId);
+            });
+        });
+
+        function fecharModal() {
+            modal.style.display = 'none';
+        }
+
+        btnConcordoResumo.addEventListener('click', fecharModal);
+        btnLerRegras.addEventListener('click', () => {
+            switchPage('pageRegras');
+            fecharModal();
+        });
+
+        if (btnGoRegrasCarteira) {
+            btnGoRegrasCarteira.addEventListener('click', () => {
+                switchPage('pageRegras');
+            });
+        }
+
+        if (btnConcordoRegras) {
+            btnConcordoRegras.addEventListener('click', () => {
+                alert('✓ Consentimento registrado. Obrigado por concordar com as regras da ARAK PAYMENTS.');
+            });
+        }
+
+        // Exibe o modal ao carregar
+        window.addEventListener('load', () => {
+            modal.style.display = 'flex';
+        });
+
+        // Funcionalidade copiar @arakggs
+        const telegramDiv = document.getElementById('telegramContato');
+        if (telegramDiv) {
+            telegramDiv.addEventListener('click', function(e) {
+                e.stopPropagation();
+                navigator.clipboard?.writeText('@arakggs').then(() => {
+                    alert('📋 @arakggs copiado! Contato salvo.');
+                }).catch(() => {
+                    alert('Contato: @arakggs (copie manualmente)');
+                });
+            });
+        }
+        
+        // Adicionar efeito de destaque nos cards ao toque (mobile)
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('touchstart', function() {
+                this.style.transform = 'scale(0.99)';
+                setTimeout(() => { this.style.transform = ''; }, 150);
+            });
+        });
+    })();
+</script>
+</body>
+</html>
